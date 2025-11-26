@@ -1,0 +1,20 @@
+version: "3.8"
+services:
+  user-service:
+    build: .
+    container_name: user-service-dev
+    working_dir: /code
+    volumes:
+      - ./app:/code/app
+      - ./data:/code/data
+      - ./.env:/code/.env
+    env_file:
+      - .env
+    ports:
+      - "8001:8000"
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request,sys; sys.exit(0) if urllib.request.urlopen('http://127.0.0.1:8001/health').status==200 else sys.exit(1)\""]
+      interval: 10s
+      timeout: 5s
+      retries: 3
